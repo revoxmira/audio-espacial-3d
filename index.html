@@ -187,12 +187,29 @@
   @media (prefers-reduced-motion:reduce){
     .meter i{ transition:none; }
   }
+
+  /* pm-mezcla */
+  .tlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .tlbar .btn{min-height:44px}
+  .tlprog{flex:1 1 160px}
+  .tlkeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tlkey{border:1px solid var(--line2);background:#121e33;color:var(--txt);border-radius:999px;padding:6px 10px;font-size:13px;min-height:36px}
+  .tlkey b{color:var(--rose);margin-left:6px}
+  .tlgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.tlgrid{grid-template-columns:1fr}}
 </style>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Espacial 3D">
-<meta name="apple-mobile-web-app-capable" content="yes"></head>
+<meta name="apple-mobile-web-app-title" content="Espacial 3D"><!-- panchomira-pantalla-completa v1 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="pm-pc-css">
+#pm-cerrar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:2147483647;width:38px;height:38px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+</style>
+<!-- /panchomira-pantalla-completa v1 -->
+</head>
 <body>
 <div class="wrap">
 
@@ -331,6 +348,58 @@
         <p class="fileinfo" id="fileInfo"></p>
         <p class="hint">Tu audio se reproduce en bucle desde esta esfera, con el mismo HRTF, Doppler y sala que las fuentes sintetizadas. No sale de tu navegador.</p>
       </section>
+
+      <section class="panel" aria-label="Línea de tiempo y exportación">
+        <div class="phead"><h2>Línea de tiempo y exportación</h2><span class="badge" id="tlBadge">sin fotogramas</span></div>
+        <p class="hint">Coloca la fuente, mueve el cursor de tiempo y añade fotogramas clave: posición, altura y volumen se animan solos. O activa «Grabar recorrido», reproduce y arrastra la esfera (Mayús + arrastrar sube y baja la altura).</p>
+        <div class="tlbar">
+          <button class="btn small" id="tlPlay" type="button">▶ Reproducir línea</button>
+          <button class="btn small" id="tlRestart" type="button">↺ Inicio</button>
+          <input class="tlprog" id="tlProg" type="range" min="0" max="1000" step="1" value="0" aria-label="Cursor de tiempo" />
+          <output id="tlTime">0,0 / 30 s</output>
+        </div>
+        <div class="tlgrid">
+          <div class="ctl"><div class="row"><label for="tlDur">Duración</label></div>
+            <select id="tlDur"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></div>
+          <div class="ctl"><div class="row"><label for="tlInterp">Recorrido entre fotogramas</label></div>
+            <select id="tlInterp"><option value="suave" selected>Suave</option><option value="recta">Recta</option><option value="alrededor">Alrededor de la cabeza</option><option value="mantener">Mantener y saltar</option></select></div>
+        </div>
+        <div class="tlbar">
+          <button class="btn small" id="tlAddKey" type="button">◆ Añadir fotograma</button>
+          <button class="btn small" id="tlRec" type="button" aria-pressed="false">● Grabar recorrido</button>
+          <button class="btn small" id="tlSolo" type="button" aria-pressed="false">Solo esta fuente</button>
+          <button class="btn small" id="tlCone" type="button" aria-pressed="false">Cono hacia ti</button>
+          <button class="btn small danger" id="tlClearKeys" type="button">Borrar fotogramas</button>
+        </div>
+        <div class="tlkeys" id="tlKeys"></div>
+        <div class="tlgrid">
+          <div class="ctl"><div class="row"><label for="lisX">Oyente izquierda ↔ derecha</label><output id="lisXOut">0,0 m</output></div>
+            <input type="range" id="lisX" min="-3" max="3" step="0.1" value="0" /></div>
+          <div class="ctl"><div class="row"><label for="lisZ">Oyente atrás ↔ adelante</label><output id="lisZOut">0,0 m</output></div>
+            <input type="range" id="lisZ" min="-3" max="3" step="0.1" value="0" /></div>
+        </div>
+        <div class="tlbar">
+          <button class="btn small" id="tlLeft" type="button">🎧 Probar izquierdo</button>
+          <button class="btn small" id="tlRight" type="button">Probar derecho 🎧</button>
+        </div>
+        <div class="tlgrid">
+          <div class="ctl"><div class="row"><label for="expBits">WAV binaural</label></div>
+            <select id="expBits"><option value="16" selected>16 bits</option><option value="24">24 bits</option></select></div>
+          <div class="ctl"><div class="row"><label for="expNorm">Normalización</label></div>
+            <select id="expNorm"><option value="pico" selected>Pico −1 dB</option><option value="-14">−14 LUFS aprox.</option><option value="-16">−16 LUFS aprox.</option><option value="-23">−23 LUFS aprox.</option><option value="no">Sin normalizar</option></select></div>
+        </div>
+        <div class="tlbar">
+          <button class="btn small" id="tlExport" type="button">⬇ Exportar WAV binaural</button>
+          <button class="btn small" id="tlSaveProj" type="button">Guardar proyecto</button>
+          <button class="btn small" id="tlLoadProj" type="button">Abrir proyecto</button>
+          <input type="file" id="tlProjFile" accept=".json,application/json" hidden />
+        </div>
+        <p class="hint" id="tlSaved">Guardado automático en este dispositivo: en espera. El proyecto guarda escena y fotogramas; el audio propio cargado no viaja dentro.</p>
+        <div class="tlbar">
+          <button class="btn small" id="tlRestore" type="button">Restaurar guardado</button>
+          <button class="btn small danger" id="tlForget" type="button">Borrar guardado</button>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -410,7 +479,7 @@ function makeSource(cfg){
     height: cfg.height==null?0.2:cfg.height,
     speed: cfg.speed==null?0.5:cfg.speed,
     gain: cfg.gain==null?0.8:cfg.gain,
-    muted: !!cfg.muted,
+    muted: !!cfg.muted, solo: !!cfg.solo, cone: !!cfg.cone, keys: cfg.keys||[],
     ecc: cfg.ecc||0,
     mode: cfg.mode||"orbit",          // orbit | pass
     px: cfg.px||0, pz: cfg.pz==null?-1.2:cfg.pz, vx: cfg.vx||14,
@@ -648,10 +717,14 @@ function startSourceAudio(s){
   src.connect(g); g.connect(lp); lp.connect(panner);
   panner.connect(masterGain);
   panner.connect(send); send.connect(convolver);
+  var floorD = AC.createDelay(0.05); floorD.delayTime.value=0.008;
+  var floorG = AC.createGain(); floorG.gain.value=0.12;
+  panner.connect(floorD); floorD.connect(floorG); floorG.connect(masterGain);
+  if(s.cone){ panner.coneInnerAngle=60; panner.coneOuterAngle=180; panner.coneOuterGain=0.25; }
   sourcePos(s);
   setPannerPos(panner, s);
   src.start();
-  s.nodes = { src:src, gain:g, lp:lp, panner:panner, send:send };
+  s.nodes = { src:src, gain:g, lp:lp, panner:panner, send:send, floor:floorD };
 }
 function stopSourceAudio(s){
   if(!s.nodes) return;
@@ -668,7 +741,7 @@ function updateListener(){
   if(!AC) return;
   var L = AC.listener, phi = state.headDeg*RAD;
   var fx = Math.sin(phi), fz = -Math.cos(phi);
-  if(L.positionX){ L.positionX.value=0; L.positionY.value=0; L.positionZ.value=0; }
+  if(L.positionX){ L.positionX.value=state.lisX||0; L.positionY.value=0; L.positionZ.value=state.lisZ||0; }
   if(L.forwardX){
     L.forwardX.value=fx; L.forwardY.value=0; L.forwardZ.value=fz;
     L.upX.value=0; L.upY.value=1; L.upZ.value=0;
@@ -957,7 +1030,14 @@ function bindViewer(){
       pinchDist = d; applyCamera();
       return;
     }
-    if(dragSource){ dragToPlane(e, dragSource); }
+    if(dragSource && e.shiftKey){
+      if(dragSource._lastY!=null){
+        dragSource.height = clamp(dragSource.height + (dragSource._lastY-e.clientY)*0.02, -1.5, 3);
+        syncSelectedControls();
+      }
+      dragSource._lastY = e.clientY;
+    }
+    else if(dragSource){ dragSource._lastY=null; dragToPlane(e, dragSource); }
     else if(camDrag){
       camAz -= (e.clientX-camDrag.x)*0.006;
       camPol = clamp(camPol - (e.clientY-camDrag.y)*0.005, 0.18, 1.45);
@@ -1115,10 +1195,11 @@ function tick(){
   requestAnimationFrame(tick);
   var dt = Math.min(0.05, clock.getDelta());
   var now = performance.now();
+  tlTick(dt);
 
   state.sources.forEach(function(s){
     var prevX=s.x, prevY=s.y, prevZ=s.z;
-    if(state.rotating && dragSource!==s){
+    if(state.rotating && dragSource!==s && !(tl.playing && s.keys && s.keys.length)){
       if(s.mode==="pass"){
         s.px += s.vx * state.globalSpeed * dt;
         if(s.px>8.5) s.px=-8.5;
@@ -1159,7 +1240,19 @@ function tick(){
     }
     if(s.nodes && AC && state.engineOn){
       setPannerPos(s.nodes.panner, s);
-      var cutoff = clamp(17500*Math.exp(-dist*0.16), 900, 17500);
+      var anySolo = state.sources.some(function(o){return o.solo;});
+      s.nodes.gain.gain.value = (s.muted || (anySolo && !s.solo)) ? 0 : s.gain*0.9;
+      s.nodes.panner.rolloffFactor = dist<1.2 ? 1.7 : 1;
+      if(s.nodes.panner.orientationX && dist>0.01){
+        s.nodes.panner.orientationX.value=-s.x/dist;
+        s.nodes.panner.orientationY.value=-s.y/dist;
+        s.nodes.panner.orientationZ.value=-s.z/dist;
+      }
+      if(s.nodes.floor) s.nodes.floor.delayTime.value = clamp(0.003+Math.abs(s.y+0.85)*0.004,0.003,0.03);
+      var relAz = Math.cos((azimuthDeg(s)-state.headDeg)*RAD);
+      var dirF = relAz>0 ? 1.12 : 0.58;
+      if(s.y>1) dirF*=1.1;
+      var cutoff = clamp(17500*Math.exp(-dist*0.16)*dirF, 700, 18500);
       s.nodes.lp.frequency.value = cutoff;
       var rate = s.doppler;
       if(Math.abs(s.nodes.src.playbackRate.value - rate) > 0.0004){
@@ -1383,6 +1476,227 @@ function bindControls(){
   document.querySelectorAll('input[type="range"]').forEach(setFill);
 }
 
+
+/* ================= pm-mezcla: línea de tiempo, proyecto y exportación ================= */
+var tl = { playing:false, t:0, dur:30, interp:"suave", rec:false, lastSample:-1, exporting:false };
+function tlFmt(t){ return fmt(t,1).replace(".",",")+" s"; }
+function tlKeysSorted(s){ return (s.keys||[]).slice().sort(function(a,b){return a.t-b.t;}); }
+function tlApplyAt(s,t){
+  var ks=tlKeysSorted(s); if(!ks.length) return;
+  var a=ks[0], b=ks[ks.length-1];
+  if(t<=a.t){ b=a; }
+  else if(t>=b.t){ a=b; }
+  else { for(var i=0;i<ks.length-1;i++){ if(t>=ks[i].t && t<=ks[i+1].t){ a=ks[i]; b=ks[i+1]; break; } } }
+  var span=Math.max(0.001,b.t-a.t), u=clamp((t-a.t)/span,0,1);
+  if(tl.interp==="mantener") u = (t>=b.t)?1:0;
+  else if(tl.interp==="suave") u = u*u*(3-2*u);
+  var dth=b.theta-a.theta;
+  if(tl.interp==="alrededor"){ while(dth>Math.PI)dth-=2*Math.PI; while(dth<-Math.PI)dth+=2*Math.PI; }
+  s.theta=a.theta+dth*u;
+  s.radius=a.radius+(b.radius-a.radius)*u;
+  s.height=a.height+(b.height-a.height)*u;
+  s.gain=a.gain+(b.gain-a.gain)*u;
+  s.ecc=0; s.mode="orbit";
+}
+function tlRefreshKeys(){
+  var s=selected(), box=$("tlKeys"); if(!box) return; box.innerHTML="";
+  var total=state.sources.reduce(function(n,o){return n+(o.keys?o.keys.length:0);},0);
+  $("tlBadge").textContent = total? (total+" fotograma"+(total>1?"s":"")) : "sin fotogramas";
+  if(!s) return;
+  tlKeysSorted(s).forEach(function(k){
+    var b=document.createElement("button"); b.type="button"; b.className="tlkey";
+    b.innerHTML="◆ "+tlFmt(k.t)+"<b>×</b>";
+    b.title="Ir a este fotograma · la × lo borra";
+    b.addEventListener("click",function(ev){
+      if(ev.target.tagName==="B"){ s.keys=s.keys.filter(function(o){return o!==k;}); }
+      else { tl.t=k.t; tlApplyAt(s,tl.t); syncSelectedControls(); }
+      tlRefreshKeys(); tlUi();
+    });
+    box.appendChild(b);
+  });
+  $("tlSolo").setAttribute("aria-pressed", s.solo?"true":"false");
+  $("tlSolo").textContent = s.solo? "Solo: sí" : "Solo esta fuente";
+  $("tlCone").setAttribute("aria-pressed", s.cone?"true":"false");
+  $("tlCone").textContent = s.cone? "Cono: sí" : "Cono hacia ti";
+}
+function tlUi(){
+  $("tlProg").value=Math.round(tl.t/tl.dur*1000); setFill($("tlProg"));
+  $("tlTime").textContent=tlFmt(tl.t)+" / "+tl.dur+" s";
+  $("tlPlay").textContent=tl.playing? "❚❚ Pausar línea" : "▶ Reproducir línea";
+}
+function tlAddKey(s,t){
+  if(!s) return;
+  s.keys=(s.keys||[]).filter(function(k){return Math.abs(k.t-t)>0.12;});
+  s.keys.push({t:Math.round(t*100)/100, theta:s.theta, radius:s.radius, height:s.height, gain:s.gain});
+  tlRefreshKeys();
+}
+function tlTick(dt){
+  if(headGroup) headGroup.position.set(state.lisX||0,0,state.lisZ||0);
+  if(tl.playing){
+    tl.t+=dt;
+    if(tl.t>=tl.dur){ tl.t=tl.dur; tl.playing=false; if(tl.exporting) tlFinishExport(); }
+    state.sources.forEach(function(s){ if(s.keys&&s.keys.length && dragSource!==s) tlApplyAt(s,tl.t); });
+    if(tl.rec && dragSource && tl.t-tl.lastSample>=0.25){ tl.lastSample=tl.t; tlAddKey(dragSource,tl.t); }
+    tlUi();
+  }
+}
+function tlProject(){
+  return { app:"audio-espacial-3d", version:1, dur:tl.dur, interp:tl.interp,
+    rt60:state.rt60, wet:state.wet, headDeg:state.headDeg, master:state.master,
+    lisX:state.lisX||0, lisZ:state.lisZ||0,
+    sources:state.sources.map(function(s){ return {name:s.name,type:s.type==="archivo"?"tono":s.type,
+      theta:s.theta,radius:s.radius,height:s.height,speed:s.speed,gain:s.gain,
+      muted:s.muted,solo:s.solo,cone:s.cone,keys:s.keys||[]}; }) };
+}
+function tlApplyProject(p){
+  if(!p || !p.sources || !p.sources.length) throw new Error("proyecto vacío");
+  state.sources.forEach(stopSourceAudio);
+  state.sources=p.sources.slice(0,6).map(makeSource);
+  state.selectedId=state.sources[0].id;
+  tl.dur=p.dur||30; tl.interp=p.interp||"suave"; tl.t=0; tl.playing=false;
+  state.rt60=p.rt60==null?state.rt60:p.rt60; state.wet=p.wet==null?state.wet:p.wet;
+  state.headDeg=p.headDeg||0; state.lisX=p.lisX||0; state.lisZ=p.lisZ||0;
+  $("tlDur").value=String(tl.dur); $("tlInterp").value=tl.interp;
+  $("lisX").value=state.lisX; $("lisZ").value=state.lisZ;
+  $("lisXOut").textContent=fmt(state.lisX,1)+" m"; $("lisZOut").textContent=fmt(state.lisZ,1)+" m";
+  setFill($("lisX")); setFill($("lisZ"));
+  if(AC){ buildImpulse(); if(wetGain) wetGain.gain.value=state.wet; updateListener(); }
+  if(scene3d) buildSourceMeshes();
+  renderSourceList(); syncSelectedControls(); tlRefreshKeys(); tlUi();
+  if(state.engineOn && AC) state.sources.forEach(startSourceAudio);
+}
+function tlDownload(blob,name){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}
+var expChunks=null, expNode=null, expMute=null;
+function tlStartExport(){
+  if(tl.exporting) return;
+  if(!state.engineOn) toggleEngine();
+  if(!AC || !masterGain){ toast("Activa primero el motor HRTF 🎧"); return; }
+  AC.resume();
+  expChunks={l:[],r:[],n:0};
+  expNode=AC.createScriptProcessor(4096,2,2);
+  expNode.onaudioprocess=function(ev){
+    var l=ev.inputBuffer.getChannelData(0), r=ev.inputBuffer.getChannelData(1);
+    expChunks.l.push(new Float32Array(l)); expChunks.r.push(new Float32Array(r));
+    expChunks.n+=l.length;
+  };
+  expMute=AC.createGain(); expMute.gain.value=0;
+  masterGain.connect(expNode); expNode.connect(expMute); expMute.connect(AC.destination);
+  tl.exporting=true; tl.t=0; tl.playing=true;
+  state.sources.forEach(function(s){ if(s.keys&&s.keys.length) tlApplyAt(s,0); });
+  $("tlExport").textContent="Exportando… "+tl.dur+" s";
+  toast("Exportando WAV binaural: deja sonar la línea completa 🎧");
+  tlUi();
+}
+function tlFinishExport(){
+  if(!tl.exporting) return; tl.exporting=false;
+  try{ masterGain.disconnect(expNode); expNode.disconnect(); expMute.disconnect(); }catch(e){}
+  var n=expChunks.n, L=new Float32Array(n), R=new Float32Array(n), off=0, i;
+  for(i=0;i<expChunks.l.length;i++){ L.set(expChunks.l[i],off); R.set(expChunks.r[i],off); off+=expChunks.l[i].length; }
+  var peak=0, sum=0;
+  for(i=0;i<n;i++){ peak=Math.max(peak,Math.abs(L[i]),Math.abs(R[i])); sum+=L[i]*L[i]+R[i]*R[i]; }
+  var rms=Math.sqrt(sum/Math.max(1,2*n)), norm=$("expNorm").value, g=1;
+  if(norm==="pico" && peak>0) g=Math.pow(10,-1/20)/peak;
+  else if(norm!=="no" && rms>0) g=Math.pow(10,parseFloat(norm)/20)/rms;
+  if(peak*g>0.999) g=0.999/peak;
+  var bits=parseInt($("expBits").value,10), sr=AC.sampleRate;
+  var bytesPer=bits/8, dataLen=n*2*bytesPer, buf=new ArrayBuffer(44+dataLen), v=new DataView(buf);
+  function wstr(o,t){ for(var j=0;j<t.length;j++) v.setUint8(o+j,t.charCodeAt(j)); }
+  wstr(0,"RIFF"); v.setUint32(4,36+dataLen,true); wstr(8,"WAVEfmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,2,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2*bytesPer,true);
+  v.setUint16(32,2*bytesPer,true); v.setUint16(34,bits,true);
+  wstr(36,"data"); v.setUint32(40,dataLen,true);
+  var o=44;
+  for(i=0;i<n;i++){
+    [L[i],R[i]].forEach(function(x){
+      x=clamp(x*g,-1,1);
+      if(bits===16){ v.setInt16(o,Math.round(x*32767),true); o+=2; }
+      else { var q=Math.round(x*8388607); v.setUint8(o,q&255); v.setUint8(o+1,(q>>8)&255); v.setUint8(o+2,(q>>16)&255); o+=3; }
+    });
+  }
+  tlDownload(new Blob([buf],{type:"audio/wav"}),"audio-espacial-3d.wav");
+  $("tlExport").textContent="⬇ Exportar WAV binaural";
+  toast("WAV binaural listo: en iPhone, Archivos > Descargas 🎧");
+}
+function tlBeep(pan){
+  if(!ensureContext()) return; AC.resume();
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.frequency.value=660; g.gain.setValueAtTime(0.0001,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.25,AC.currentTime+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.7);
+  o.connect(g);
+  if(AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(AC.destination); }
+  else g.connect(AC.destination);
+  o.start(); o.stop(AC.currentTime+0.75);
+}
+function bindMezcla(){
+  $("tlPlay").addEventListener("click",function(){
+    if(tl.t>=tl.dur) tl.t=0;
+    tl.playing=!tl.playing; tlUi();
+  });
+  $("tlRestart").addEventListener("click",function(){ tl.t=0;
+    state.sources.forEach(function(s){ if(s.keys&&s.keys.length) tlApplyAt(s,0); }); tlUi(); });
+  $("tlProg").addEventListener("input",function(){ tl.t=this.value/1000*tl.dur;
+    state.sources.forEach(function(s){ if(s.keys&&s.keys.length) tlApplyAt(s,tl.t); });
+    syncSelectedControls(); tlUi(); });
+  $("tlDur").addEventListener("change",function(){ tl.dur=parseInt(this.value,10); tl.t=Math.min(tl.t,tl.dur); tlUi(); });
+  $("tlInterp").addEventListener("change",function(){ tl.interp=this.value; });
+  $("tlAddKey").addEventListener("click",function(){ tlAddKey(selected(),tl.t);
+    toast("Fotograma guardado en "+tlFmt(tl.t)+" ◆"); });
+  $("tlRec").addEventListener("click",function(){ tl.rec=!tl.rec; tl.lastSample=-1;
+    this.setAttribute("aria-pressed",tl.rec?"true":"false");
+    this.textContent=tl.rec?"● Grabando recorrido":"● Grabar recorrido";
+    toast(tl.rec?"Reproduce la línea y arrastra la esfera: grabo su recorrido":"Grabación de recorrido parada"); });
+  $("tlSolo").addEventListener("click",function(){ var s=selected(); if(!s)return; s.solo=!s.solo; tlRefreshKeys(); });
+  $("tlCone").addEventListener("click",function(){ var s=selected(); if(!s)return; s.cone=!s.cone;
+    if(s.nodes && AC) startSourceAudio(s); tlRefreshKeys(); });
+  $("tlClearKeys").addEventListener("click",function(){ var s=selected(); if(!s)return; s.keys=[]; tlRefreshKeys(); });
+  $("lisX").addEventListener("input",function(){ state.lisX=parseFloat(this.value);
+    $("lisXOut").textContent=fmt(state.lisX,1)+" m"; setFill(this); updateListener(); });
+  $("lisZ").addEventListener("input",function(){ state.lisZ=parseFloat(this.value);
+    $("lisZOut").textContent=fmt(state.lisZ,1)+" m"; setFill(this); updateListener(); });
+  $("tlLeft").addEventListener("click",function(){ tlBeep(-1); });
+  $("tlRight").addEventListener("click",function(){ tlBeep(1); });
+  $("tlExport").addEventListener("click",tlStartExport);
+  $("tlSaveProj").addEventListener("click",function(){
+    tlDownload(new Blob([JSON.stringify(tlProject(),null,2)],{type:"application/json"}),
+      "audio-espacial-3d-proyecto.json"); });
+  $("tlLoadProj").addEventListener("click",function(){ $("tlProjFile").click(); });
+  $("tlProjFile").addEventListener("change",function(){
+    var f=this.files[0]; if(!f) return;
+    f.text().then(function(t){ tlApplyProject(JSON.parse(t)); toast("Proyecto abierto ✓"); })
+      .catch(function(){ toast("Ese archivo no es un proyecto válido"); });
+    this.value="";
+  });
+  $("tlRestore").addEventListener("click",function(){
+    try{ var p=localStorage.getItem("pm-espacial-proyecto");
+      if(!p){ toast("No hay guardado en este dispositivo"); return; }
+      tlApplyProject(JSON.parse(p)); tlHadSaved=false; toast("Guardado restaurado ✓");
+    }catch(e){ toast("No he podido restaurar el guardado"); }
+  });
+  $("tlForget").addEventListener("click",function(){
+    try{ localStorage.removeItem("pm-espacial-proyecto"); }catch(e){}
+    $("tlSaved").textContent="Guardado automático borrado de este dispositivo.";
+  });
+  var tlHadSaved=false;
+  try{ tlHadSaved=!!localStorage.getItem("pm-espacial-proyecto"); }catch(e){}
+  if(tlHadSaved) $("tlSaved").textContent="Hay un guardado anterior en este dispositivo: pulsa «Restaurar guardado» para recuperarlo (no lo piso hasta que toques algo).";
+  document.querySelector('[aria-label="Línea de tiempo y exportación"]')
+    .addEventListener("pointerdown",function(){ tlHadSaved=false; },{once:true});
+  setInterval(function(){
+    if(tlHadSaved) return;
+    try{ localStorage.setItem("pm-espacial-proyecto",JSON.stringify(tlProject()));
+      $("tlSaved").textContent="Guardado automático en este dispositivo ✓ · El proyecto guarda escena y fotogramas; el audio propio cargado no viaja dentro.";
+    }catch(e){}
+    tlRefreshKeys();
+  },3000);
+  tlRefreshKeys(); tlUi();
+}
+
 /* ================= Arranque ================= */
 buildSceneChips();
 state.sources = SCENES[0].sources.map(makeSource);
@@ -1391,6 +1705,7 @@ document.querySelectorAll("#scenes .chip").forEach(function(ch){
   ch.classList.toggle("active", ch.dataset.scene==="barbero");
 });
 bindControls();
+bindMezcla();
 renderSourceList();
 syncSelectedControls();
 if(window.THREE){
@@ -1404,6 +1719,25 @@ if(window.THREE){
 setEngineUI();
 })();
 </script>
+<script id="pm-pc-js">
+(function(){
+var b=document.createElement('button');
+b.id='pm-cerrar';b.type='button';b.textContent='\u2715';
+b.setAttribute('aria-label','Cerrar y volver a panchomira.es');b.title='Cerrar';
+b.addEventListener('click',function(e){e.stopPropagation();
+try{if(document.fullscreenElement)document.exitFullscreen();}catch(_){}
+location.assign('https://panchomira.es/');});
+document.body.appendChild(b);
+var instalada=window.matchMedia('(display-mode: fullscreen)').matches
+||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!instalada&&document.documentElement.requestFullscreen){
+var entrar=function(){document.removeEventListener('pointerdown',entrar,true);
+if(document.fullscreenElement)return;
+try{var p=document.documentElement.requestFullscreen({navigationUI:'hide'});
+if(p&&p.catch)p.catch(function(){try{var q=document.documentElement.requestFullscreen();
+if(q&&q.catch)q.catch(function(){});}catch(_){}});}catch(_){}};
+document.addEventListener('pointerdown',entrar,true);}
+})();
+</script>
 </body>
-<script src=https://panchomira.es/pantalla.js></script>
 </html>
